@@ -84,6 +84,34 @@ class UserById(Resource):
 
         return UserSchema().dump(user), 200
 
+    def patch(self,id):
+            user=User.query.get(id)
+    
+            if user is None:
+                return {"error":"User not found"},404
+    
+            if user.user_id !=session.get("user_id"):
+                return {"error":"You can only update your own account"},403
+    
+            data=request.get_json(silent=True) or {}
+    
+            if "username" in data:
+                existing_username=User.query.filter_by(username=(data["username"])).first()
+                if existing_username and existing_username.id !=user.id:
+                    return {"error":"Username already taken"}
+                user.username=data["username"]
+
+
+            if "email" in data:
+                existing_email=User.query.filter_by(email=(data["email"])).first()
+                if existing_email and existing_email.id !=user.id:
+                    return {"error":"Username already taken"}
+            user.email=data["email"]
+    
+            db.session.commit()
+    
+            return PostSchema().dump(user),200
+
     def delete(self,id):
         user=User.query.get(id)
 
