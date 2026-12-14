@@ -90,7 +90,7 @@ class UserById(Resource):
             if user is None:
                 return {"error":"User not found"},404
     
-            if user.user_id !=session.get("user_id"):
+            if user.id !=session.get("user_id"):
                 return {"error":"You can only update your own account"},403
     
             data=request.get_json(silent=True) or {}
@@ -106,7 +106,10 @@ class UserById(Resource):
                 existing_email=User.query.filter_by(email=(data["email"])).first()
                 if existing_email and existing_email.id !=user.id:
                     return {"error":"Username already taken"}
-            user.email=data["email"]
+                user.email=data["email"]
+
+            if "password" in data:
+                user.password_hash = data["password"]
     
             db.session.commit()
     
