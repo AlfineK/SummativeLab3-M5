@@ -14,7 +14,7 @@ class PostSchema(Schema):
 class UserSchema(Schema):
     id=fields.Integer(dump_only=True)
     username=fields.String(required=True,validate=validate.Length(min=3,max=80))
-    email=fields.String(required=True,validate=validate(max=120))
-    password=fields.String(required=True,load_only=True,validate=validate(min=8))
+    email=fields.String(required=True,validate=validate.Length(max=120))
+    password=fields.String(required=True,load_only=True,validate=validate.Length(min=8))
 
     posts=fields.List(fields.Nested(PostSchema))
